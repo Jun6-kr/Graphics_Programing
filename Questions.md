@@ -40,6 +40,7 @@
 | Q-027 | Texture | `D3D11_TEXTURE2D_DESC`와 Mip Level은 무엇을 설명하는가? | Depth Stencil Texture |
 | Q-028 | Resource View | 데이터 Resource와 이를 바라보는 View를 왜 분리하고 무엇을 바인딩하는가? | Texture·RTV·DSV·SRV |
 | Q-029 | Texture Mapping | Mapping과 UV 좌표는 모델의 점을 Texture에 어떻게 대응시키는가? | `Vertex`, Input Layout, Vertex Shader |
+| [Q-036](#q-036) | Lighting | 비균등 스케일에서 왜 노멀에 역전치가 필요한가? | `TextureMappingVS.hlsl` |
 
 ## 기존 코드 질문
 
@@ -994,3 +995,25 @@ Compiler의 Inline Expansion
 **남은 질문**
 
 - 현재처럼 짧은 Getter는 Header 내부 정의에 적합하지만, 함수가 커지거나 변경이 잦아지면 `.cpp` 분리를 검토할 필요가 있습니다.
+
+## 2026-11-30
+
+<a id="q-036"></a>
+### Q-036. 비균등 스케일에서 왜 노멀에 역전치가 필요한가?
+
+**몰랐던 부분**
+
+- 위치를 World 행렬로 변환하는데 노멀에는 왜 다른 행렬이 필요한지, 균등 스케일이면 왜 현재 방식으로 충분한지 궁금했습니다.
+
+**알게 된 내용**
+
+- 노멀은 표면에 수직인 방향입니다. 표면 위 접선과 노멀의 내적은 0이고, 변환 후에도 이 관계를 유지해야 합니다.
+- 예를 들어 접선이 `(1,1)`, 노멀이 `(-1,1)`인 표면에서 X축만 두 배 늘리면 접선이 `(2,1)`이 됩니다. 노멀에 같은 스케일을 적용하면 `(-2,1)`이 되어 내적이 `-3`입니다. 노멀의 길이를 1로 맞춰도 이 기울기는 그대로입니다.
+- 행 벡터를 쓰는 CraftEngine에서 접선을 World의 선형 부분 `M`으로 변환하면, 노멀에는 `transpose(inverse(M))`를 곱해 수직을 유지합니다. 예시에서는 노멀이 `(-0.5,1)`이 되어 `(2,1)`과의 내적이 다시 0이 됩니다. [Microsoft Learn — Camera Space Transformations](https://learn.microsoft.com/en-us/windows/win32/direct3d9/camera-space-transformations)
+- 양의 균등 스케일과 회전만 적용하면, 일반 World 변환과 역전치 변환의 노멀 결과는 방향이 같고 길이만 다릅니다. 현재 VS는 `w=0`으로 이동 성분을 제외한 World 변환을 적용하고 PS에서 정규화합니다. 비균등 스케일을 지원할 때는 VS에 별도의 노멀 변환 행렬이 필요합니다.
+
+**관련 코드·문서**
+
+- [TextureMappingVS.hlsl](CraftEngine/HLSLShaders/TextureMappingVS.hlsl)
+- [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
+- [2026-11-30 DevLog](DevLog/daily/2026-11-30.md)

@@ -166,3 +166,4 @@ Q. 질문 원문 또는 핵심 질문
 - [2026-11-24](DevLog/daily/2026-11-24.md) — 확장자별 Texture Import 연결, Mesh Asset 구조·Binary Writer와 Assimp Import 초기 구성
 - [2026-11-26](DevLog/daily/2026-11-26.md) — Assimp 기반 FBX 변환, 서브 메시 인덱스 범위, AssetManager 바이너리 로드와 캐시
 - [2026-11-27](DevLog/daily/2026-11-27.md) — 변환 애셋의 렌더링 연결, 메시 읽기 순서 수정, 깊이 리소스의 DSV·SRV 활용
+- [2026-11-30](DevLog/daily/2026-11-30.md) — 방향광 상수 버퍼, 픽셀 단위 램버트 조명, 노멀 보간과 역전치
