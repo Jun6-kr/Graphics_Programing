@@ -32,6 +32,9 @@ namespace Craft
 
 		// 카메라 버퍼 생성
 		CreateCameraBuffer();
+
+		// 라이트 버퍼 생성
+		CreateLightBuffer();
 	}
 	Renderer::~Renderer()
 	{
@@ -40,6 +43,7 @@ namespace Craft
 		// 사용하던 리소스 먼저 -> 그 다음 장치 해제
 		SafeRelease(transformBuffer);
 		SafeRelease(cameraBuffer);
+		SafeRelease(lightBuffer);
 
 		SafeRelease(depthStencilView);
 		SafeRelease(depthStencilBuffer);
@@ -83,6 +87,13 @@ namespace Craft
 		// SubmitCamera()는 CPU 측 cameraData만 제출하고, 실제 GPU Buffer 갱신은 DrawScene()에서
 		// 한 번 수행하는 현재 구조가 역할 분리에 맞다. Camera가 움직이지 않을 때 갱신을 생략하려면
 		// View/Projection 변경 여부를 나타내는 Dirty Flag를 두고 UpdateCameraBuffer() 호출을 조건부로 만들 수 있다.
+	}
+
+	void Renderer::SubmitDirectionalLight(const Vector3& direction, const Vector3& color, float intensity)
+	{
+		lightData.direction = direction;
+		lightData.color = color;
+		lightData.intensity = intensity;
 	}
 
 	void Renderer::OnResize(uint32_t width, uint32_t height)
@@ -155,6 +166,12 @@ namespace Craft
 
 		// 정점 세이더에 상수 버퍼(카메라 버퍼) 바인딩
 		context->VSSetConstantBuffers(1, 1, &cameraBuffer);		// 시작 slot(b1), 전달할 버퍼 수, 버퍼
+
+		// 라이트 버퍼 업데이트
+		UpdateLightBuffer();
+
+		// 픽셀 셰이더에 상수 버퍼 바인딩
+		context->PSSetConstantBuffers(2, 1, &lightBuffer);
 
 		// 렌더 명령 처리
 		for (const RenderCommand& command : renderCommandList)
@@ -427,5 +444,36 @@ namespace Craft
 
 		// 버퍼와 연동 해제
 		context->Unmap(cameraBuffer, 0);
+	}
+
+	void Renderer::CreateLightBuffer()
+	{
+		// 버퍼 구성 정보
+		D3D11_BUFFER_DESC bufferDesc = {};
+		bufferDesc.ByteWidth = sizeof(LightBufferData);
+		bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		bufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+		// 버퍼에 저장할 데이터
+		D3D11_SUBRESOURCE_DATA bufferData = {};
+		bufferData.pSysMem = &lightData;
+
+		ThrowIfFailed(device->CreateBuffer(&bufferDesc, &bufferData, &lightBuffer), L"Failed to create light buffer");
+	}
+
+	void Renderer::UpdateLightBuffer()
+	{
+		// 버퍼와 연결할 리소스 생성
+		D3D11_MAPPED_SUBRESOURCE mapped = {};
+
+		// 버퍼와 연결
+		ThrowIfFailed(context->Map(lightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), L"Failed to map light buffer");
+
+		// 업데이트 할 데이터 설정
+		std::memcpy(mapped.pData, &lightData, sizeof(LightBufferData));
+
+		// 버퍼와 연동 해제
+		context->Unmap(lightBuffer, 0);
 	}
 }

@@ -41,6 +41,22 @@ namespace Craft
 			Matrix4 projectionMatrix = Matrix4::Identity;
 		};
 
+		// 조명 데이터
+		struct LightBufferData
+		{
+			// 빛의 방향
+			Vector3 direction = Vector3(-1.0f, -1.0f, 0.0f);
+
+			// 빛의 세게(강도) - 0 ~ 1 사이 값
+			float intensity = 1.0f;
+
+			// 빛의 색상
+			Vector3 color = Vector3::One;
+
+			// 기본광(간접광)의 세기
+			float ambientIntensity = 0.1f;
+		};
+
 	public:
 		Renderer(const Win32Window& window);
 		~Renderer();
@@ -54,6 +70,9 @@ namespace Craft
 
 		// 카메라 행렬 데이터 제출 함수
 		void SubmitCamera(const Matrix4& viewMatrix, const Matrix4& projectionMatrix);
+
+		// 라이트 데이터 제출 함수
+		void SubmitDirectionalLight(const Vector3& direction, const Vector3& color, float intensity);
 
 		// 크기 변경 이벤트 함수
 		void OnResize(uint32_t width, uint32_t height);
@@ -104,6 +123,10 @@ namespace Craft
 		void CreateCameraBuffer();
 		void UpdateCameraBuffer();
 
+		// 라이트 상수 버퍼 생성 및 갱신 함수
+		void CreateLightBuffer();
+		void UpdateLightBuffer();
+
 	private:
 		// 전역 접근 가능하도록 static 변수 선언
 		inline static Renderer* instance = nullptr;
@@ -138,6 +161,13 @@ namespace Craft
 
 		// 카메라 버퍼 데이터를 전달할 상수 버퍼
 		ID3D11Buffer* cameraBuffer = nullptr;
+
+		// 라이트 버퍼 데이터
+		LightBufferData lightData = {};
+
+		// 라이트 버버 데이터를 전달할 상수 버버
+		ID3D11Buffer* lightBuffer = nullptr;
+
 
 		// 뷰포트 - 화면을 어떻게 사용할지 정의하는 구조체
 		D3D11_VIEWPORT viewport = {};

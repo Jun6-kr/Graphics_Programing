@@ -45,7 +45,8 @@ void TestLevel::Initialized()
 	// 메시 설정
 	left->GetComponent<StaticMeshComponent>()->SetStaticMesh(sphereMesh);
 	//left->GetComponent<StaticMeshComponent>()->SetShader(defaultShader);
-	left->GetComponent<StaticMeshComponent>()->SetMaterial(defaultMaterial);
+	//left->GetComponent<StaticMeshComponent>()->SetMaterial(defaultMaterial);
+	left->GetComponent<StaticMeshComponent>()->SetMaterial(textureMappingMaterial);
 
 
 	auto right = SpawnActor<TestActor>();
