@@ -24,7 +24,7 @@ namespace Craft
 
 		Matrix4 projection = Matrix4::Perspective(fieldOfView, width, height, nearDistance, farDistance);
 
-		Renderer::Get().SubmitCamera(view, projection);
+		Renderer::Get().SubmitCamera(view, projection, transform.position);
 	}
 
 	void CameraComponent::SetProjection(float fieldOfView, float nearDistance, float farDistance)

@@ -22,6 +22,6 @@ namespace Craft
 		Actor::Tick(deltaTime);
 
 		// 테스트 회전
-		GetTransform().rotation.y += 72.0f * deltaTime;
+		//GetTransform().rotation.y += 72.0f * deltaTime;
 	}
 }

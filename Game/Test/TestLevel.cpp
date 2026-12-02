@@ -80,5 +80,5 @@ void TestLevel::Initialized()
 	auto light = SpawnActor<DirectionalLightActor>();
 	auto lightComp = light->GetComponent<DirectionalLightComponent>();
 
-	lightComp->SetColor(Vector3(1.6, 0.0f, 1.2f));
+	//lightComp->SetColor(Vector3(1.6f, 0.6f, 1.2f));
 }

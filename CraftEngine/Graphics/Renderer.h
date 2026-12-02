@@ -39,6 +39,12 @@ namespace Craft
 
 			// 투영 변환 행렬
 			Matrix4 projectionMatrix = Matrix4::Identity;
+
+			// 카메라 위치
+			Vector3 position = Vector3::Zero;
+
+			// 패딩 (16바이트 정렬을 위해).
+			float padding = 0.0f;
 		};
 
 		// 조명 데이터
@@ -69,7 +75,7 @@ namespace Craft
 			,const Matrix4& worldMatrix);
 
 		// 카메라 행렬 데이터 제출 함수
-		void SubmitCamera(const Matrix4& viewMatrix, const Matrix4& projectionMatrix);
+		void SubmitCamera(const Matrix4& viewMatrix, const Matrix4& projectionMatrix, const Vector3& cameraPosition);
 
 		// 라이트 데이터 제출 함수
 		void SubmitDirectionalLight(const Vector3& direction, const Vector3& color, float intensity);
