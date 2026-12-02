@@ -41,6 +41,7 @@
 | Q-028 | Resource View | 데이터 Resource와 이를 바라보는 View를 왜 분리하고 무엇을 바인딩하는가? | Texture·RTV·DSV·SRV |
 | Q-029 | Texture Mapping | Mapping과 UV 좌표는 모델의 점을 Texture에 어떻게 대응시키는가? | `Vertex`, Input Layout, Vertex Shader |
 | [Q-036](#q-036) | Lighting | 비균등 스케일에서 왜 노멀에 역전치가 필요한가? | `TextureMappingVS.hlsl` |
+| [Q-037](#q-037) | Lighting | Half-Lambert는 왜 0.5를 곱하고 더한 뒤 제곱하는가? | `TextureMappingPS.hlsl` |
 
 ## 기존 코드 질문
 
@@ -1017,3 +1018,23 @@ Compiler의 Inline Expansion
 - [TextureMappingVS.hlsl](CraftEngine/HLSLShaders/TextureMappingVS.hlsl)
 - [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
 - [2026-11-30 DevLog](DevLog/daily/2026-11-30.md)
+
+## 2026-12-01
+
+<a id="q-037"></a>
+### Q-037. Half-Lambert는 왜 0.5를 곱하고 더한 뒤 제곱하는가?
+
+**몰랐던 부분**
+
+- 램버트 조명에서 어두운 쪽 경계를 완화하는 데 0.5와 제곱이 각각 어떤 역할을 하는지 궁금했습니다.
+
+**알게 된 내용**
+
+- 단위 벡터의 내적 `d = dot(N, L)`은 -1부터 1까지입니다. `0.5 * d + 0.5`는 이를 0부터 1까지로 옮겨, 빛이 비스듬하거나 반대쪽에서 들어오는 구간에서도 밝기가 계속 변하게 합니다.
+- 이 값을 제곱하면 0과 1은 그대로 유지되고 중간값은 낮아집니다. 90°에서는 0.25, 120°에서는 0.0625, 180°에서는 0입니다. [Valve SDK 셰이더 코드](https://workshop.perforce.com/files/guest/knut_wikstrom/ValveSDKCode/materialsystem/stdshaders/common_vs_fxc.h)
+- 이번 코드처럼 내적에 먼저 `saturate()`를 적용하면 음수가 모두 0이 됩니다. 이 경우 90°부터 180°까지 같은 0.25가 나옵니다.
+
+**관련 코드·문서**
+
+- [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
+- [2026-12-01 DevLog](DevLog/daily/2026-12-01.md)
