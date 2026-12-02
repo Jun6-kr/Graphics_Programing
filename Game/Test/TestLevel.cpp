@@ -2,9 +2,12 @@
 #include "TestActor.h"
 
 #include <Actor/CameraActor.h>
+#include <Actor/DirectionalLightActor.h>
+#include <Component/CameraMovementComponent.h>
+#include <Component/DirectionalLightComponent.h>
 #include <Component/StaticMeshComponent.h>
 #include <Component/TransformComponent.h>
-#include <Component/CameraMovementComponent.h>
+
 
 #include <Graphics/Material.h>
 #include <Graphics/StaticMesh.h>
@@ -72,4 +75,10 @@ void TestLevel::Initialized()
 	auto camera = SpawnActor<CameraActor>();
 	camera->AddComponent<CameraMovementComponent>();
 	camera->GetTransform().position.z = -3.0f;
+
+	// 방향광 액터 추가
+	auto light = SpawnActor<DirectionalLightActor>();
+	auto lightComp = light->GetComponent<DirectionalLightComponent>();
+
+	lightComp->SetColor(Vector3(1.6, 0.0f, 1.2f));
 }
