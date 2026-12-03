@@ -42,6 +42,8 @@
 | Q-029 | Texture Mapping | Mapping과 UV 좌표는 모델의 점을 Texture에 어떻게 대응시키는가? | `Vertex`, Input Layout, Vertex Shader |
 | [Q-036](#q-036) | Lighting | 비균등 스케일에서 왜 노멀에 역전치가 필요한가? | `TextureMappingVS.hlsl` |
 | [Q-037](#q-037) | Lighting | Half-Lambert는 왜 0.5를 곱하고 더한 뒤 제곱하는가? | `TextureMappingPS.hlsl` |
+| [Q-038](#q-038) | D3D11 Buffer | 셰이더 값은 언제 상수 버퍼로 전달하는가? | `TextureMappingMaterial::Bind()` |
+| [Q-039](#q-039) | D3D11 Buffer | 상수 버퍼 크기는 왜 16바이트 배수인가? | `TextureMappingMaterialBufferData` |
 
 ## 기존 코드 질문
 
@@ -1038,3 +1040,32 @@ Compiler의 Inline Expansion
 
 - [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
 - [2026-12-01 DevLog](DevLog/daily/2026-12-01.md)
+
+## 2026-12-03
+
+<a id="q-038"></a>
+### Q-038. 셰이더 값은 언제 상수 버퍼로 전달하는가?
+
+**몰랐던 부분**
+
+- 셰이더에 변수가 필요하다는 생각에서 상수 버퍼를 만드는 판단으로 어떻게 이어지는지 궁금했습니다.
+
+**알게 된 내용**
+
+- 먼저 값의 출처와 달라지는 단위를 정합니다. 셰이더가 내적으로 구하는 `specularFactor`는 지역 변수입니다. CPU가 머티리얼마다 지정하는 `specularStrength`는 같은 Draw의 픽셀들이 공통으로 읽으므로 상수 버퍼에 담기 적합합니다. Draw 사이에는 값을 갱신할 수 있습니다.
+- `SetSpecularStrength()`는 CPU의 머티리얼 멤버를 바꿉니다. Device는 `CreateBuffer()`로 GPU가 읽을 버퍼 리소스를 만들고, 그리기 직전 Material의 `Bind()`는 Context로 버퍼의 내용을 갱신합니다. 이어서 `PSSetConstantBuffers(3, ...)`로 PS의 3번 슬롯에 연결하면 HLSL의 `register(b3)`에서 그 바이트들을 필드로 읽습니다.
+- 정점마다 달라지는 값은 정점 버퍼에서 출발하고, 삼각형 안에서 달라지는 UV는 래스터라이저가 보간합니다. 픽셀 셰이더는 그 UV로 정반사 맵을 샘플링하므로, 머티리얼 공통 강도와 표면 위치별 마스크를 함께 적용할 수 있습니다.
+
+<a id="q-039"></a>
+### Q-039. 상수 버퍼 크기는 왜 16바이트 배수인가?
+
+**알게 된 내용**
+
+- D3D11은 상수 버퍼의 `ByteWidth`를 16바이트 배수로 요구합니다. HLSL의 상수 버퍼는 4바이트 성분 네 개를 한 행처럼 묶어 배치합니다. 이 두 규칙에 맞춰 CPU 구조체의 전체 크기와 개별 필드 위치를 확인합니다. [D3D11 버퍼 크기 규칙](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_buffer_desc), [HLSL 패킹 규칙](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-packing-rules)
+- 오늘의 버퍼는 사용 여부 `uint32_t/uint`(오프셋 0), 강도 `float`(4), 지수 `float`(8), 패딩 `float`(12) 순서로 16바이트를 채웁니다. 실제 값 세 개의 12바이트만으로 `ByteWidth`를 지정하면 D3D11의 생성 조건을 충족하지 못합니다. 각 멤버는 이 예시처럼 같은 16바이트 묶음을 공유할 수 있습니다.
+
+**관련 코드·문서**
+
+- [Material.cpp](CraftEngine/Graphics/Material.cpp)
+- [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
+- [2026-12-03 DevLog](DevLog/daily/2026-12-03.md)
