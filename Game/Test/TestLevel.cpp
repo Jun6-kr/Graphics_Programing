@@ -34,6 +34,8 @@ void TestLevel::Initialized()
 
 	auto defaultMaterial = std::make_shared<DefaultMaterial>();
 	auto textureMappingMaterial = std::make_shared<TextureMappingMaterial>("Textures/T_Checker.ctexture");
+	textureMappingMaterial->SetSpecularStrength(1.0f);
+	//textureMappingMaterial->SetSpecularPower(256.0f);
 
 	// 애셋 로드 테스트
 	//auto meshAsset = AssetManager::Get().LoadMesh("Meshes/Sphere.cmesh");

@@ -25,11 +25,23 @@ cbuffer LightBuffer : register(b2)
     float ambientIntensity;
 };
 
+// material buffer
+cbuffer TextureMappingMaterialBufferData : register(b3)
+{
+    uint useSpecularMap;
+    float specularStrength;
+    float specularPower;
+    
+    float materialPadding;
+};
+
 // texture
 Texture2D diffuseTexture : register(t0);
+Texture2D specularTexture : register(t2);
 
 // sampler
 SamplerState diffuseSampler : register(s0);
+SamplerState specularSampler : register(s2);
 
 // vertex shader output = pixel shader input
 float4 main(VSOutput input) : SV_TARGET
@@ -60,7 +72,7 @@ float4 main(VSOutput input) : SV_TARGET
         
         // blinn-phong shader
         float3 halfVector = normalize(surfaceToLight + viewDirection);
-        specularFactor = pow(saturate(dot(halfVector, worldNormal)), 256.0f);
+        specularFactor = pow(saturate(dot(halfVector, worldNormal)), specularPower);
     }
     
     float halfLambert = pow(nDotL * 0.5f + 0.5f, 2);
@@ -72,8 +84,17 @@ float4 main(VSOutput input) : SV_TARGET
     float3 diffuse = baseColor.rgb * lightColor * lightIntensity * halfLambert;
     
     // specular light
-    float specularStrength = 0.5f;
-    float3 specular = lightColor * lightIntensity * specularFactor * specularStrength;
+    float specularMask = 1;
+    if (useSpecularMap != 0)
+    {
+        specularMask = specularTexture.Sample(specularSampler, input.uv).r;
+    }
+    
+    float3 specular = lightColor
+                    * lightIntensity
+                    * specularFactor
+                    * specularStrength
+                    * specularMask;
     
     return float4(ambient + diffuse + specular, 1.0f);
     //return float4(-lightDirection, 1.0f);
