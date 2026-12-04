@@ -10,4 +10,5 @@ public:
 
 public:
 	float speed = 0.0f;
+	bool isZ = false;
 };

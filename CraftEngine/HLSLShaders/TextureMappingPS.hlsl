@@ -4,6 +4,8 @@ struct VSOutput
     float2 uv : TEXCOORD0;
     float3 normal : NORMAL;
     float3 worldPosition : TEXCOORD1;
+    float3 tangent : TANGENT;
+    float3 bitangent : BITANGENT;
 };
 
 // camera constant buffer
@@ -28,20 +30,49 @@ cbuffer LightBuffer : register(b2)
 // material buffer
 cbuffer TextureMappingMaterialBufferData : register(b3)
 {
+    uint useNormalMap;
     uint useSpecularMap;
     float specularStrength;
     float specularPower;
-    
-    float materialPadding;
 };
 
 // texture
 Texture2D diffuseTexture : register(t0);
+Texture2D normalTexture : register(t1);
 Texture2D specularTexture : register(t2);
 
 // sampler
 SamplerState diffuseSampler : register(s0);
+SamplerState normalSampler : register(s1);
 SamplerState specularSampler : register(s2);
+
+
+float3 ResolveWorldNormal(VSOutput input)
+{
+    // get vertex normal
+    float3 vertexNormal = normalize(input.normal);
+    
+    // if not using normal map
+    if (useNormalMap == 0)
+    {
+        return vertexNormal;
+    }
+
+    // get tangetn and bitangent
+    float3 tangent = normalize(input.tangent);
+    float3 bitangent = normalize(input.bitangent);
+    
+    // make tangent to world transformation matrix
+    float3x3 tangentToWorld = float3x3(tangent, bitangent, vertexNormal);
+
+    // get tangent normal from normalMap texture
+    float3 tangentNormal = normalTexture.Sample(normalSampler, input.uv).xyz;
+    // make range 0 ~ 1 to -1 ~ 1
+    tangentNormal = normalize(tangentNormal * 2.0f - 1.0f);
+    
+    // transform tangent normal to world normal and return
+    return normalize(mul(tangentNormal, tangentToWorld));
+}
 
 // vertex shader output = pixel shader input
 float4 main(VSOutput input) : SV_TARGET
@@ -49,7 +80,8 @@ float4 main(VSOutput input) : SV_TARGET
     float4 baseColor = diffuseTexture.Sample(diffuseSampler, input.uv);
 	
     // get world normal
-    float3 worldNormal = normalize(input.normal);
+    //float3 worldNormal = normalize(input.normal);
+    float3 worldNormal = ResolveWorldNormal(input);
     
     // surface to light vector
     float3 surfaceToLight = normalize(-lightDirection);

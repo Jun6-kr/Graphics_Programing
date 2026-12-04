@@ -24,10 +24,13 @@ namespace Craft
 	struct TextureMappingMaterialBufferData
 	{
 		// 스페큘러 텍스처 사용 여부
+		uint32_t useNormalMap = 0;
 		uint32_t useSpecularMap = 0;
 		float specularStrength = 1.0f;
 		float specularPower = 32.0f;
-		float padding = 0.0f;
+
+		// 16바이트 정렬을 위해 패딩 추가
+		//float padding = 0.0f;
 	};
 
 
@@ -42,6 +45,16 @@ namespace Craft
 	TextureMappingMaterial::TextureMappingMaterial(const std::string& texturePath, const std::string& specularTexturePath)
 		: shader(ShaderManager::Get().LoadShader(L"TextureMapping"))
 		, texture(TextureManager::Get().LoadTexture(texturePath))
+		, specularTexture(TextureManager::Get().LoadTexture(specularTexturePath))
+	{
+		// 상수 버퍼 생성
+		CreateMaterialBuffer();
+	}
+
+	TextureMappingMaterial::TextureMappingMaterial(const std::string& texturePath, const std::string& normalTexturePath, const std::string& specularTexturePath)
+		: shader(ShaderManager::Get().LoadShader(L"TextureMapping"))
+		, texture(TextureManager::Get().LoadTexture(texturePath))
+		, normalTexture(TextureManager::Get().LoadTexture(normalTexturePath))
 		, specularTexture(TextureManager::Get().LoadTexture(specularTexturePath))
 	{
 		// 상수 버퍼 생성
@@ -70,7 +83,14 @@ namespace Craft
 	{
 		shader->Bind();
 		texture->Bind(0);
+
+		// 노멀 맵 사용 중이면 바인딩
+		if (nullptr != normalTexture)
+		{
+			normalTexture->Bind(1);
+		}
 		
+		// 스펙큘러 맵 사용 중이면 바인딩
 		if (nullptr != specularTexture)
 		{
 			specularTexture->Bind(2);
@@ -87,6 +107,7 @@ namespace Craft
 	void TextureMappingMaterial::CreateMaterialBuffer()
 	{
 		TextureMappingMaterialBufferData bufferData = {};
+		bufferData.useNormalMap = normalTexture ? 1 : 0;
 		bufferData.useSpecularMap = specularTexture ? 1 : 0;
 		bufferData.specularStrength = specularStrength;
 		bufferData.specularPower = specularPower;
@@ -111,6 +132,7 @@ namespace Craft
 	void TextureMappingMaterial::UpdateMaterialBuffer() const
 	{
 		TextureMappingMaterialBufferData bufferData = {};
+		bufferData.useNormalMap = normalTexture ? 1 : 0;
 		bufferData.useSpecularMap = specularTexture ? 1 : 0;
 		bufferData.specularStrength = specularStrength;
 		bufferData.specularPower = specularPower;

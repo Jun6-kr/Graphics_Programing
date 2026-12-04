@@ -140,6 +140,10 @@ namespace Craft
 			// 노말(법선) 저장
 			vertex.normal = { sourceVertex.normal.x, sourceVertex.normal.y, sourceVertex.normal.z };
 
+			vertex.tangent = { sourceVertex.tangent.x, sourceVertex.tangent.y, sourceVertex.tangent.z };
+
+			vertex.bitangent = { sourceVertex.bitangent.x, sourceVertex.bitangent.y, sourceVertex.bitangent.z };
+
 			// 배열에 추가
 			vertices.emplace_back(std::move(vertex));
 		}

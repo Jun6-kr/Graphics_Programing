@@ -16,5 +16,12 @@ namespace Craft
 
 		// 노멀(법선) - 면과 수직인 방향
 		Vector3 normal;
+
+		// 탄젠트 (노멀의x?)
+		Vector3 tangent;
+
+		// 바이탄젠트 (노멀의 y?)
+		Vector3 bitangent;
+
 	};
 }

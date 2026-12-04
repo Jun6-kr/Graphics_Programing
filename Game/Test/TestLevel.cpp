@@ -32,8 +32,10 @@ void TestLevel::Initialized()
 	auto defaultShader = ShaderManager::Get().LoadShader(L"Default");
 	auto yellowShader = ShaderManager::Get().LoadShader(L"TextureMapping");
 
-	auto defaultMaterial = std::make_shared<DefaultMaterial>();
-	auto textureMappingMaterial = std::make_shared<TextureMappingMaterial>("Textures/T_Checker.ctexture");
+	auto defaultMaterial = std::make_shared<TextureMappingMaterial>("Textures/T_Checker.ctexture");
+	auto textureMappingMaterial = std::make_shared<TextureMappingMaterial>("Textures/T_Earth_D.ctexture"
+																		, "Textures/T_Earth_N.ctexture"
+																		, "Textures/T_Earth_S.ctexture");
 	textureMappingMaterial->SetSpecularStrength(1.0f);
 	//textureMappingMaterial->SetSpecularPower(256.0f);
 
@@ -46,6 +48,7 @@ void TestLevel::Initialized()
 	left->speed = 60.f;
 	left->GetTransform().scale = Vector3::One * 0.4f;
 	left->GetTransform().position.x = -0.5f;
+	left->GetTransform().rotation.y = 90.0f;
 
 	// 메시 설정
 	left->GetComponent<StaticMeshComponent>()->SetStaticMesh(sphereMesh);
@@ -58,21 +61,23 @@ void TestLevel::Initialized()
 	right->speed = 600.f;
 	right->GetTransform().scale = Vector3::One * 0.4f;
 	right->GetTransform().position.x = 0.5f;
+	right->isZ = true;
 	//right->GetTransform().position.z = 1.5f;
 	right->GetComponent<StaticMeshComponent>()->SetStaticMesh(quad);
-	right->GetComponent<StaticMeshComponent>()->SetMaterial(textureMappingMaterial);
+	right->GetComponent<StaticMeshComponent>()->SetMaterial(defaultMaterial);
 	//right->GetComponent<StaticMeshComponent>()->SetShader(yellowShader);
 	//right->GetComponent<StaticMeshComponent>()->SetTexture(texture);
 
 	auto center = SpawnActor<TestActor>();
 	center->GetTransform().scale = Vector3::One * 0.4f;
 	center->speed = 10.f;
+	center->isZ = true;
 
 	auto centerMeshComponent = center->GetComponent<StaticMeshComponent>();
 	centerMeshComponent->SetStaticMesh(quad);
 	//rightMeshComponent->SetShader(yellowShader);
 	//rightMeshComponent->SetTexture(texture);
-	centerMeshComponent->SetMaterial(textureMappingMaterial);
+	centerMeshComponent->SetMaterial(defaultMaterial);
 
 	auto camera = SpawnActor<CameraActor>();
 	camera->AddComponent<CameraMovementComponent>();

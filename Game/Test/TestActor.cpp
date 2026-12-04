@@ -16,7 +16,14 @@ void TestActor::Tick(float deltaTime)
 	Actor::Tick(deltaTime);
 
 	// 회전
-	GetTransform().rotation.z += speed * deltaTime;
+	if (isZ)
+	{
+		GetTransform().rotation.z += speed * deltaTime;
+	}
+	else
+	{
+		//GetTransform().rotation.x += speed * deltaTime;
+	}
 
 	// w키 입력 테스트
 	Craft::Input& input = Craft::Input::Get();
