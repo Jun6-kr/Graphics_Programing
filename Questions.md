@@ -44,6 +44,7 @@
 | [Q-037](#q-037) | Lighting | Half-Lambert는 왜 0.5를 곱하고 더한 뒤 제곱하는가? | `TextureMappingPS.hlsl` |
 | [Q-038](#q-038) | D3D11 Buffer | 셰이더 값은 언제 상수 버퍼로 전달하는가? | `TextureMappingMaterial::Bind()` |
 | [Q-039](#q-039) | D3D11 Buffer | 상수 버퍼 크기는 왜 16바이트 배수인가? | `TextureMappingMaterialBufferData` |
+| [Q-040](#q-040) | Normal Mapping | UV, TBN, 노멀 맵의 RGB는 어떻게 연결되는가? | `ResolveWorldNormal()` |
 
 ## 기존 코드 질문
 
@@ -1069,3 +1070,24 @@ Compiler의 Inline Expansion
 - [Material.cpp](CraftEngine/Graphics/Material.cpp)
 - [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
 - [2026-12-03 DevLog](DevLog/daily/2026-12-03.md)
+
+## 2026-12-04
+
+<a id="q-040"></a>
+### Q-040. UV, TBN, 노멀 맵의 RGB는 어떻게 연결되는가?
+
+**몰랐던 부분**
+
+- 탄젠트·바이탄젠트가 무엇의 X·Y축인지, UV와 RGB가 각각 무엇을 표현하는지 궁금했습니다.
+
+**알게 된 내용**
+
+- 탄젠트 공간은 표면 위치마다 T(탄젠트), B(바이탄젠트), N(메시 노멀)을 로컬 X·Y·Z축으로 삼는 좌표계입니다. T·B는 UV의 U·V 방향에 맞춰 표면 위의 방향을 정하고, N은 표면 바깥쪽을 가리킵니다.
+- UV `(u,v)`로 텍셀을 고릅니다. 그 텍셀의 RGB는 로컬 방향의 세 성분을 저장합니다. R은 T 쪽 성분, G는 B 쪽 성분, 파란 채널은 N 쪽 성분입니다.
+- 기울기 변화가 없는 지점은 메시 노멀과 같은 방향이므로 탄젠트 공간에서 `(0,0,1)`입니다. 이를 RGB 범위로 옮긴 `(0.5,0.5,1)`에서 파란 채널이 가장 높습니다. 반면 월드 노멀을 `N * 0.5 + 0.5`로 시각화하면, 고정된 월드 축을 기준으로 방향이 달라지는 구체에서는 여러 색이 나오고 한 방향을 향하는 평면은 거의 한 색입니다. [Khronos glTF의 노멀 텍스처 정의](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#additional-textures)
+- 같은 `(0.5,0.5,1)`을 읽어도 구체의 위치마다 TBN이 달라 월드 공간 결과는 각 지점의 메시 노멀을 따릅니다. 그 월드 노멀로 조명을 계산하므로 메시의 정점 위치를 그대로 두고도 표면의 미세한 기울기를 표현할 수 있습니다.
+
+**관련 코드·문서**
+
+- [TextureMappingPS.hlsl](CraftEngine/HLSLShaders/TextureMappingPS.hlsl)
+- [2026-12-04 DevLog](DevLog/daily/2026-12-04.md)
